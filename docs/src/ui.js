@@ -26,6 +26,7 @@ const state = {
 
 const TYPE_LABEL = {
   'run.started': 'run started',
+  'run.resumed': 'resumed after approval',
   'step.proposed': 'proposed',
   'policy.verdict': 'verdict',
   'step.blocked': 'blocked',

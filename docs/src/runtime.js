@@ -102,7 +102,7 @@ export class Runtime {
   async start() {
     if (this.status === 'running' || this.status === 'waiting') return;
     this.status = 'running';
-    await this.log('run.started', {
+    await this.log(this.events.length ? 'run.resumed' : 'run.started', {
       goal: this.plan.goal,
       steps: this.plan.steps.length,
       matched: this.plan.matched,
