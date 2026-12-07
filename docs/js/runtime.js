@@ -198,7 +198,7 @@ export class Runtime {
     await this.log('approval.granted', { step: step.id, by: 'principal' }, 'human');
     this.pending = null;
     await this.execute(step, action);
-    this.status = 'running';
+    this.status = 'idle'; // start() refuses to run while the status says it is already running
     this.cursor = this.cursor + 1;
     await this.start();
   }
@@ -208,7 +208,7 @@ export class Runtime {
     const { step } = this.pending;
     await this.log('approval.denied', { step: step.id, by: 'principal' }, 'human');
     this.pending = null;
-    this.status = 'running';
+    this.status = 'idle'; // start() refuses to run while the status says it is already running
     this.cursor = this.cursor + 1;
     await this.start();
   }
