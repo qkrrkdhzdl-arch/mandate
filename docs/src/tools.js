@@ -24,7 +24,7 @@ export const TOOLS = {
     label: 'Pay an invoice',
     reversible: false,
     async run(action, ctx) {
-      const fail = ctx.faults?.['pay.invoice'];
+      const fail = ctx.attempt === 0 ? ctx.faults?.['pay.invoice'] : null;
       if (fail === 'timeout') { await sleep(120); throw toolError('TIMEOUT', 'Bank gateway did not answer within 2000 ms.'); }
       if (fail === 'declined') { await sleep(60); throw toolError('DECLINED', 'Card issuer declined the charge (FDS).'); }
       await sleep(90);
@@ -35,7 +35,8 @@ export const TOOLS = {
     label: 'Send an email',
     reversible: false,
     async run(action, ctx) {
-      const fail = ctx.faults?.['email.send'];
+      // The injected 429 clears on the retry, which is what a rate limit does.
+      const fail = ctx.attempt === 0 ? ctx.faults?.['email.send'] : null;
       if (fail === 'rate_limit') { await sleep(50); throw toolError('RATE_LIMITED', '429 Too Many Requests from mail provider.'); }
       await sleep(70);
       return { ...receiptFor(action, ctx.rng), message_id: 'msg_' + Math.floor(ctx.rng() * 1e9).toString(36), to: action.to };

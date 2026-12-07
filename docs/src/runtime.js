@@ -158,14 +158,14 @@ export class Runtime {
 
     this.status = 'done';
     const chainable = this.events.length;
-    await this.log('run.finished', { events: chainable, blocked: this.events.filter(e => e.type === 'step.blocked').length }, 'orchestrator');
+    await this.log('run.finished', { events: chainable + 1, blocked: this.events.filter(e => e.type === 'step.blocked').length }, 'orchestrator');
   }
 
   async execute(step, action) {
     for (let attempt = 0; attempt <= BACKOFF.length; attempt++) {
       try {
         const result = await TOOLS[step.tool].run(action, {
-          faults: this.faults, rng: this.rng, now: () => this.now()
+          faults: this.faults, rng: this.rng, now: () => this.now(), attempt
         });
         this.ledger = applyToState(this.ledger, action, action.at);
         if (!this.seenTools.includes(step.tool)) this.seenTools.push(step.tool);
