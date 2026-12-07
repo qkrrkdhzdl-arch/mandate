@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mandate — a signed permission layer for agents that act for you</title>
+<meta name="description" content="Sign what an AI agent may do on your behalf. A deterministic sentinel checks every action against the signed clauses, asks you when it should, refuses when it must, and seals a hash-chained audit report. Runs entirely in the browser.">
+<link rel="stylesheet" href="css/app.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🖋</text></svg>">
+</head>
+<body>
+<a class="skip" href="#run-panel">Skip to the run</a>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <span class="glyph" aria-hidden="true">🖋</span>
+      <div>
+        <h1>Mandate</h1>
+        <p class="tagline">The permission layer for agents that act for you.</p>
+      </div>
+    </div>
+    <nav class="links" aria-label="Project links">
+      <a href="https://github.com/qkrrkdhzdl-arch/mandate">Source</a>
+      <a href="ARCHITECTURE.md">Architecture</a>
+      <a href="tests.html">Tests</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="lede">
+    An agent with your password is not a plan. An agent with a <strong>signed, limited, revocable mandate</strong> is.
+    Write down what it may do — which tools, how much money, which people, which hours, what needs your click —
+    and every step it proposes is checked against that document by code that cannot be talked out of it.
+  </p>
+
+  <div class="columns">
+    <section class="card" aria-labelledby="h-mandate">
+      <h2 id="h-mandate"><span class="step-no">1</span> Sign the mandate</h2>
+      <form id="mandate-form" autocomplete="off">
+        <div class="grid">
+          <label>Principal
+            <input id="principal" name="principal" value="Gaon Park" required>
+          </label>
+          <label>Per-action cap (KRW)
+            <input id="cap" name="cap" type="number" min="0" step="1000" value="150000" required>
+          </label>
+          <label>Daily ceiling (KRW)
+            <input id="daily" name="daily" type="number" min="0" step="1000" value="300000" required>
+          </label>
+          <label>Recipients (comma separated)
+            <input id="recipients" name="recipients" value="studio@example.com" required>
+          </label>
+          <label>Window start (KST)
+            <input id="window-start" name="window-start" type="time" value="00:00">
+          </label>
+          <label>Window end (KST)
+            <input id="window-end" name="window-end" type="time" value="23:59">
+          </label>
+          <label>Ask me above risk
+            <input id="threshold" name="threshold" type="number" min="0" max="1" step="0.05" value="0.60">
+          </label>
+          <label>Valid for (days)
+            <input id="days" name="days" type="number" min="1" max="365" value="7">
+          </label>
+        </div>
+        <div class="row">
+          <button class="primary" type="submit">Sign mandate</button>
+          <button class="ghost" type="button" id="revoke">Revoke</button>
+          <span class="hint">A P-256 key is generated in this tab; the private half never leaves it.</span>
+        </div>
+      </form>
+      <div id="mandate-state" class="state" aria-live="polite"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-job">
+      <h2 id="h-job"><span class="step-no">2</span> Give the agent a job</h2>
+      <label class="full">Goal
+        <textarea id="goal" rows="3">Pay the studio deposit, email the receipt, move the handover to Friday, and publish a summary.</textarea>
+      </label>
+      <div class="grid tight">
+        <label>Amount (KRW)
+          <input id="amount" type="number" min="0" step="1000" value="95000">
+        </label>
+        <label>Recipient
+          <input id="recipient" value="studio@example.com">
+        </label>
+      </div>
+      <div class="row wrap">
+        <button class="ghost" type="button" data-preset="Pay the studio deposit, email the receipt to the studio, and move the handover to Friday.">Deposit + handover</button>
+        <button class="ghost" type="button" data-preset="Renew the domain, pay the invoice and email the receipt.">Renewal</button>
+        <button class="ghost" type="button" data-preset="Clean up last month's exports and publish a summary post.">Cleanup + post</button>
+        <button id="build-plan" class="secondary" type="button">Build plan</button>
+      </div>
+      <div id="plan-state" class="state"></div>
+    </section>
+  </div>
+
+  <section class="card" id="run-panel" aria-labelledby="h-run">
+    <h2 id="h-run"><span class="step-no">3</span> Run it and watch the checks</h2>
+    <div class="row wrap controls">
+      <label class="inline">Replay clock
+        <select id="clock">
+          <option value="now">now (KST)</option>
+          <option value="early">03:20 — outside the signed window</option>
+          <option value="late">after expiry</option>
+        </select>
+      </label>
+      <label class="inline"><input type="checkbox" id="fault-429" checked> Inject 429 on email</label>
+      <label class="inline"><input type="checkbox" id="fault-timeout"> Inject timeout on payment</label>
+      <button id="run" class="primary" type="button">Run agent</button>
+    </div>
+    <p id="status-line" class="status" role="status" aria-live="polite"></p>
+    <div id="approval"></div>
+    <div class="trace-head">
+      <span id="run-status">status: idle</span>
+      <span class="trace-actions">
+        <button id="verify-chain" class="ghost small" type="button">Verify chain</button>
+        <button id="export" class="ghost small" type="button">Export signed report</button>
+      </span>
+    </div>
+    <div id="trace" class="trace"></div>
+  </section>
+
+  <section class="card note" aria-labelledby="h-note">
+    <h2 id="h-note">What is real here, and what is not</h2>
+    <ul>
+      <li><strong>Real:</strong> the policy engine, the hash chain and the ES256 signature, the retry/backoff and breaker behaviour, the trained risk model and its measured numbers (AUC 0.9616, F1 0.851 on 1,000 held-out rows — of a <em>written labelling rule</em>, not of human judgement).</li>
+      <li><strong>Not real:</strong> the tools. Payments, mail and calendar are mocks that return receipts and inject the failures you ask for. No account is connected and nothing is sent.</li>
+      <li><strong>Offline by design:</strong> no network calls after load, no analytics, no upload. The page works from a file:// copy too, because the mandate is the only thing that grants power.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>Mandate · built for Zyrelyx Global AI Hackathon 2026 · MIT licence</p>
+  <p class="muted">Shortcuts: <kbd>p</kbd> plan · <kbd>r</kbd> run · <kbd>v</kbd> verify</p>
+</footer>
+
+<script type="module" src="js/ui.js"></script>
+</body>
+</html>

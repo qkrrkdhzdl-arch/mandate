@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mandate — tests</title>
+<link rel="stylesheet" href="css/app.css">
+<style>
+  main { max-width: 860px; }
+  #summary { font-weight: 700; }
+  #summary[data-kind="ok"] { color: var(--good); }
+  #summary[data-kind="bad"] { color: var(--bad); }
+  ol li { font-family: var(--mono); font-size: 13px; margin: 3px 0; }
+  ol li.ok { color: #a9e8c9; }
+  ol li.fail { color: var(--bad); }
+</style>
+</head>
+<body>
+<main class="wrap" style="padding-top:40px">
+  <h1 style="font-size:20px">Mandate · self-tests</h1>
+  <p class="muted">No runner, no build step: the same modules the page loads are exercised here.</p>
+  <p id="summary">running…</p>
+  <ol id="list"></ol>
+  <p><a href="index.html">← back to the app</a></p>
+</main>
+<script type="module" src="js/tests.js"></script>
+</body>
+</html>
