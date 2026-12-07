@@ -38,6 +38,11 @@ export class Runtime {
   }
 
   now() {
+    if (this.clockMode === 'demo') {
+      const d = new Date();
+      d.setHours(14, 20, 0, 0);
+      return d.toISOString();
+    }
     if (this.clockMode === 'early') {
       const d = new Date();
       d.setHours(3, 20, 0, 0);
