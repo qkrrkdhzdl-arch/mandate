@@ -59,15 +59,15 @@ in the tab and in `localStorage`.
 docs/                 the whole app (GitHub Pages root, no build step)
   index.html          one screen: sign, plan, run, audit
   tests.html          the 29 assertions, in the browser
-  js/policy.js        the Sentinel — ordered clauses, verdict + reason codes
-  js/risk.js          model inference + per-feature contributions
-  js/runtime.js       queue, approval gate, retries, breaker, revocation, persistence
-  js/tools.js         mock tools with seeded fault injection and idempotency keys
-  js/audit.js         hash chain, ES256 signing, report export, verification
-  js/plan.js          goal text → plan (rule mapper; the LLM seam is here)
-  js/mandate.js       mandate schema, signing
-  js/ui.js            rendering only
-  js/a11y.js          live region, shortcuts, focus
+  src/policy.js        the Sentinel — ordered clauses, verdict + reason codes
+  src/risk.js          model inference + per-feature contributions
+  src/runtime.js       queue, approval gate, retries, breaker, revocation, persistence
+  src/tools.js         mock tools with seeded fault injection and idempotency keys
+  src/audit.js         hash chain, ES256 signing, report export, verification
+  src/plan.js          goal text → plan (rule mapper; the LLM seam is here)
+  src/mandate.js       mandate schema, signing
+  src/ui.js            rendering only
+  src/a11y.js          live region, shortcuts, focus
   css/app.css         one stylesheet
   model/risk_model.json  trained weights + measured metrics
   ARCHITECTURE.md
