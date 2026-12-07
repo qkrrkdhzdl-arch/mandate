@@ -179,7 +179,8 @@ function renderApproval() {
   box.innerHTML = '';
   const rt = state.runtime;
   if (!rt || !rt.pending) return;
-  const { step, reasons, action } = rt.pending;
+  const { step, action } = rt.pending;
+  const reasons = rt.pending.reasons || rt.pending.verdict?.reasons || [];
   const card = el('div', 'approval-card');
   card.setAttribute('role', 'alert');
   card.append(el('h3', null, 'The agent is waiting for you'));
@@ -289,6 +290,7 @@ function bind() {
       onChange: renderTrace,
     });
     state.runtime.configure({ faults: state.faults, clockMode: state.clockMode, seed: state.seed });
+    say('Running. Every step is checked before it runs.');
     renderTrace();
     await state.runtime.start();
     renderTrace();

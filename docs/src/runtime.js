@@ -146,7 +146,7 @@ export class Runtime {
 
       if (verdict.decision === VERDICT.APPROVAL) {
         this.status = 'waiting';
-        this.pending = { step, action, verdict, index: i };
+        this.pending = { step, action, verdict, reasons: verdict.reasons, index: i };
         await this.log('approval.requested', { step: step.id, tool: step.tool, reasons: verdict.reasons }, 'sentinel');
         this.persist(); this.onChange(this);
         return; // resumed by approve()/deny()
