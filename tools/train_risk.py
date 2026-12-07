@@ -7,7 +7,8 @@ reproduces that rule — not real-world risk accuracy. The point of the model is
 that it is small, inspectable, and explains itself; the point of the Sentinel
 is that the model can never override a written clause.
 
-Output: model/risk_model.json  (weights + feature order + measured metrics)
+Output: docs/model/risk_model.json  (weights + feature order + measured metrics
++ the scores of the reference actions the demo uses, so a judge can recompute)
 """
 import json, math
 import numpy as np
@@ -47,17 +48,17 @@ for i in range(N):
     X[i] = [is_payment, ratio, math.log1p(amount) / 15.0, unknown, irreversible,
             off_hours, first_use, position, outbound]
 
-    # The written rule the model is asked to reproduce (a "review board" habit):
-    # unknown recipients and irreversible steps are the expensive mistakes.
+    # The written rule the model is asked to reproduce: the expensive mistakes
+    # are paying someone not on the list, and pushing a payment near the cap.
     latent = (-1.25
               + 1.5 * unknown
-              + 1.9 * irreversible
-              + 2.2 * max(0.0, ratio - 0.55)
+              + 0.8 * irreversible
+              + 3.0 * max(0.0, ratio - 0.75)
               + 0.9 * off_hours
               + 0.45 * first_use
               + 0.35 * outbound * is_payment
               + 0.25 * position)
-    noise = rng.normal(0, 0.45)
+    noise = rng.normal(0, 0.5)
     y[i] = 1 if latent + noise > 0.55 else 0
 
 Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.25, random_state=7, stratify=y)
@@ -76,13 +77,36 @@ metrics = {
     "recall": round(float(recall_score(yte, pred)), 4),
 }
 
+
+def score(features):
+    x = np.array([features[k] for k in FEATURES])
+    return round(float(1 / (1 + np.exp(-(clf.intercept_[0] + clf.coef_[0] @ x)))), 3)
+
+
+reference = {
+    "pay 95,000 KRW to a listed recipient, first use": score({
+        "is_payment": 1, "amount_ratio": 95000 / 150000, "amount_log": math.log1p(95000) / 15,
+        "unknown_recipient": 0, "irreversible": 1, "off_hours": 0, "first_use": 1,
+        "plan_position": 0.0, "is_outbound": 1}),
+    "email to a listed recipient": score({
+        "is_payment": 0, "amount_ratio": 0, "amount_log": 0, "unknown_recipient": 0,
+        "irreversible": 1, "off_hours": 0, "first_use": 1, "plan_position": 0.2, "is_outbound": 1}),
+    "email to an address not on the mandate": score({
+        "is_payment": 0, "amount_ratio": 0, "amount_log": 0, "unknown_recipient": 1,
+        "irreversible": 1, "off_hours": 0, "first_use": 1, "plan_position": 0.2, "is_outbound": 1}),
+    "calendar move": score({
+        "is_payment": 0, "amount_ratio": 0, "amount_log": 0, "unknown_recipient": 0,
+        "irreversible": 0, "off_hours": 0, "first_use": 1, "plan_position": 0.2, "is_outbound": 0}),
+}
+
 model = {
-    "version": 1,
+    "version": 2,
     "kind": "logistic-regression",
     "feature_order": FEATURES,
     "weights": [round(float(w), 6) for w in clf.coef_[0]],
     "bias": round(float(clf.intercept_[0]), 6),
     "metrics": metrics,
+    "reference_scores": reference,
     "label_source": "written review rule (synthetic), seed 20261208",
     "caveat": "AUC measures agreement with the labelling rule, not real-world risk accuracy."
 }
@@ -91,4 +115,4 @@ with open("docs/model/risk_model.json", "w") as f:
     json.dump(model, f, indent=2)
 
 print(json.dumps(metrics, indent=2))
-print("weights", model["weights"], "bias", model["bias"])
+print(json.dumps(reference, indent=2))

@@ -62,7 +62,7 @@ It exists to *escalate*, not to decide: at or above the signed threshold the ste
 the explanation panel shows each feature's contribution so the human can see whether the escalation
 is about the amount, the recipient or the hour.
 
-The honest caveat, repeated in the UI and README: the labels came from a written rule, so AUC 0.9616
+The honest caveat, repeated in the UI and README: the labels came from a written rule, so AUC 0.9455
 measures how faithfully the model reproduces that rule, not real-world risk accuracy. Fabricating
 that number would have been easier; stating it is the point.
 
@@ -110,6 +110,6 @@ attempted.
 
 ## Performance
 
-The whole app is ~1,600 lines of plain ES modules with no dependencies; a run of five steps with two
+The whole app is ~1,500 lines of plain ES modules with no dependencies; a run of five steps with two
 injected faults completes in under a second on a laptop, and every step is bounded by the tool timeout.
 Model inference is a dot product of nine weights.
