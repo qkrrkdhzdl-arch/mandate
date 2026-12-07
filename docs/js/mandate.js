@@ -37,6 +37,9 @@ export function buildMandate(fields, nowIso = new Date().toISOString()) {
       },
       'email.send': {
         recipients: fields.recipients.split(',').map(s => s.trim()).filter(Boolean),
+        // The recipient list is the limit for mail: sending to a listed address
+        // is pre-authorised, sending anywhere else asks the human.
+        irreversible: 'allow',
         approval_threshold: Number(fields.threshold),
         limits: { per_hour: 5, per_day: 12 }
       },
